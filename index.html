@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MARTZ Studio — Tu contenido en órbita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700&display=swap">
+<style>
+:root{
+  --martz-red:#E63946; --martz-red-deep:#C42C38; --martz-cream:#F2E8D5;
+  --martz-cream-warm:#EADCC0; --martz-ink:#1D1D1D; --martz-white:#FFFFFF;
+  --martz-yellow:#FFC94A; --martz-teal:#3EC6B5; --martz-pink:#FF6FA5; --martz-blue:#4D8DF0;
+  --text-muted:#6B6459; --outline:var(--martz-ink);
+  --font-display:"Bagel Fat One","Rubik Bubbles",system-ui,sans-serif;
+  --font-body:"DM Sans","Poppins",system-ui,-apple-system,sans-serif;
+  --fw-bold:700; --tracking-wordmark:0.42em;
+  --radius-sm:10px; --radius-md:16px; --radius-lg:24px; --radius-pill:999px;
+  --border-thin:2px; --border:3px; --border-thick:4px;
+}
+</style>
+
+
+<style>
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--martz-red);}
+  html{scroll-behavior:smooth;}
+  /* el scroll suave recorre 14.000px de pagina en medio segundo: en celular eso
+     obliga a repintar todo y se ve a los saltos. Ahi el salto va directo. */
+  @media (max-width:820px){html{scroll-behavior:auto;}}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto;}}
+  ::selection{background:var(--martz-yellow);color:var(--martz-ink);}
+  a{color:inherit;text-decoration:none;}
+  /* scroll-reveal — hidden from first paint, revealed by IntersectionObserver */
+  [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .7s ease, transform .7s cubic-bezier(.2,.9,.3,1);}
+  [data-reveal="left"]{transform:translateX(-52px);}
+  [data-reveal="right"]{transform:translateX(52px);}
+  [data-reveal="pop"]{transform:scale(.6);}
+  [data-reveal].in{opacity:1;transform:none;}
+  @keyframes martz-float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-16px) rotate(3deg);}}
+  @keyframes martz-spin-slow{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion: reduce){[data-reveal]{opacity:1 !important;transform:none !important;}}
+  /* pantallas angostas: la mascota entra entera (nada de costados cortados) y se
+     va al rincon izquierdo, porque en el derecho viven los botones flotantes.
+     El wrap y el <img> traen medidas inline: hay que bajarlas junto al contenedor. */
+  @media (max-width:700px){
+    .hero-mascot,.hero-mascot .mascot-eyes-wrap,.hero-mascot img{width:150px !important; height:150px !important;}
+    .hero-mascot{left:10px !important; right:auto !important; bottom:-4px !important;}
+    .hero-mascot .mascot-pupil{width:15.7px !important; height:15.7px !important; left:calc(39.73% - 7.85px) !important; top:calc(46.34% - 7.85px) !important;}
+    .hero-mascot .mascot-pupil:last-child{width:16.2px !important; height:16.2px !important; left:calc(65.51% - 8.1px) !important; top:calc(46.34% - 8.1px) !important;}
+  }
+  @media (max-width:480px){
+    .hero-mascot,.hero-mascot .mascot-eyes-wrap,.hero-mascot img{width:120px !important; height:120px !important;}
+    .hero-mascot{left:8px !important; right:auto !important; bottom:-4px !important;}
+    .hero-mascot .mascot-pupil{width:12.6px !important; height:12.6px !important; left:calc(39.73% - 6.28px) !important; top:calc(46.34% - 6.28px) !important;}
+    .hero-mascot .mascot-pupil:last-child{width:13px !important; height:13px !important; left:calc(65.51% - 6.48px) !important; top:calc(46.34% - 6.48px) !important;}
+    .contact-mascot,.contact-mascot .mascot-eyes-wrap,.contact-mascot img{width:56px !important; height:56px !important;}
+    .contact-mascot .mascot-pupil{width:7.7px !important; height:7.7px !important; left:calc(37.78% - 3.85px) !important; top:calc(41.83% - 3.85px) !important;}
+    .contact-mascot .mascot-pupil:last-child{width:7.1px !important; height:7.1px !important; left:calc(66.30% - 3.55px) !important; top:calc(41.63% - 3.55px) !important;}
+    .contact-cta-row{gap:20px !important;}
+    .logo-wrap span:first-child{font-size:52px !important; -webkit-text-stroke:5px var(--martz-ink) !important;}
+  }
+  @media (min-width:481px) and (max-width:620px){
+    .logo-wrap span:first-child{font-size:74px !important; -webkit-text-stroke:7px var(--martz-ink) !important;}
+  }
+  .logo-wrap{width:100%; overflow:visible;}
+  .logo-wrap > *{max-width:100% !important; min-width:0 !important;}
+
+  /* top shortcut bar — single capsule floating above the hero */
+  .hero-nav-wrap{position:relative; z-index:5; display:flex; justify-content:center; padding:0 16px; margin-bottom:52px;}
+  .hero-nav{display:inline-flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; padding:7px; background:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:999px; box-shadow:5px 6px 0 var(--martz-ink); max-width:100%;}
+  .hero-nav a{font-size:14.5px; font-weight:700; letter-spacing:.01em; padding:10px 18px; border-radius:999px; color:var(--martz-ink); white-space:nowrap; transition:background .18s ease, color .18s ease, transform .18s cubic-bezier(.34,1.56,.64,1);}
+  .hero-nav a:hover{background:var(--martz-yellow); transform:translateY(-2px);}
+  .hero-nav a:active{transform:translateY(1px);}
+  .hero-nav .nav-short{display:none;}
+  @media (max-width:820px){.hero-nav a{font-size:13px; padding:9px 13px;}}
+  @media (max-width:560px){
+    /* en celular la barra tiene que ser discreta: etiquetas cortas y todo mas chico */
+    .hero-nav .nav-full{display:none;}
+    .hero-nav .nav-short{display:inline;}
+    .hero-nav-wrap{margin-bottom:26px; padding:0 12px;}
+    .hero-nav{gap:2px; padding:5px; border-width:3px; box-shadow:4px 4px 0 var(--martz-ink); max-width:274px;}
+    .hero-nav a{font-size:11.5px; padding:6px 9px; letter-spacing:0;}
+    /* confeti: el celeste caia encima del titulo y el rosa detras de la mascota */
+    .hero-dot-2{top:152px !important; right:7% !important;}
+    .hero-dot-3{left:auto !important; right:14% !important; bottom:150px !important;}
+  }
+
+  /* confetti del hero — cada uno con su propio ritmo de levitación */
+  @keyframes martz-dot-a{0%,100%{transform:translateY(0);}50%{transform:translateY(-15px);}}
+  @keyframes martz-dot-b{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+  @keyframes martz-dot-c{0%,100%{transform:translateY(0) rotate(18deg);}50%{transform:translateY(-17px) rotate(28deg);}}
+  .hero-dot-1{animation:martz-dot-a 4.3s ease-in-out infinite;}
+  .hero-dot-2{animation:martz-dot-b 5.9s ease-in-out infinite; animation-delay:-1.4s;}
+  .hero-dot-3{animation:martz-dot-c 6.8s ease-in-out infinite; animation-delay:-2.9s;}
+  /* lo que animan sin parar va en su propia capa: el compositor las mueve solo,
+     sin repintar. Sin esto el celular rehace estos elementos en cada frame. */
+  .hero-dot-1,.hero-dot-2,.hero-dot-3,.hero-mascot,.contact-mascot,.wa-float-btn{will-change:transform;}
+
+  /* botón flotante de WhatsApp — siempre visible, arriba del cohete */
+  @keyframes martz-float-soft{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-8px) rotate(3deg);}}
+  .wa-float{position:fixed; right:22px; bottom:94px; z-index:61; display:block; width:58px; height:58px; transition:transform .2s cubic-bezier(.34,1.56,.64,1);}
+  .wa-float:hover{transform:scale(1.12);}
+  .wa-float:active{transform:scale(.94);}
+  .wa-float-btn{display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:50%; background:#25D366; border:3px solid var(--martz-ink); box-shadow:4px 4px 0 var(--martz-ink); animation:martz-float-soft 4.6s ease-in-out infinite;}
+  @media (max-width:560px){.wa-float{right:14px; bottom:76px; width:50px; height:50px;}}
+
+  /* botón cohete — volver al hero */
+  .to-hero{position:fixed; right:22px; bottom:22px; z-index:60; display:flex; align-items:center; justify-content:center; width:58px; height:58px; border-radius:50%; background:rgba(29,29,29,.42); border:3px solid rgba(255,247,232,.75); box-shadow:0 6px 18px rgba(29,29,29,.28); opacity:0; visibility:hidden; transform:translateY(16px); transition:opacity .3s ease, transform .3s cubic-bezier(.34,1.56,.64,1), visibility .3s, background .2s ease, border-color .2s ease;}
+  /* el blur detras del boton es carisimo en celular: rehacer el desenfoque en cada
+     frame de scroll es lo que mas trababa. Solo se aplica de tablet para arriba. */
+  @media (min-width:821px){
+    .to-hero{backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); background:rgba(29,29,29,.42);}
+  }
+  @media (max-width:820px){
+    .to-hero{background:rgba(29,29,29,.66);}
+  }
+  .to-hero.show{opacity:1; visibility:visible; transform:translateY(0);}
+  .to-hero:hover{background:var(--martz-red); border-color:var(--martz-ink); transform:translateY(-5px) scale(1.08);}
+  .to-hero:active{transform:translateY(0) scale(.95);}
+  .to-hero svg{transition:transform .25s cubic-bezier(.34,1.56,.64,1);}
+  .to-hero:hover svg{transform:translateY(-3px);}
+  @media (max-width:560px){.to-hero{right:14px; bottom:14px; width:50px; height:50px;}}
+
+  /* Instagram del pie */
+  .ig-footer:hover{transform:scale(1.05) translateY(-3px); box-shadow:8px 10px 0 var(--martz-ink);}
+  .ig-footer:active{transform:translate(2px,2px); box-shadow:2px 2px 0 var(--martz-ink);}
+
+  /* botones grandes en celular: en pantalla chica quedaban desproporcionados */
+  @media (max-width:560px){
+    .btn-hero{font-size:17px !important; padding:15px 30px !important; box-shadow:5px 5px 0 var(--martz-ink) !important;}
+    .btn-wa{font-size:15px !important; padding:11px 22px !important; gap:10px !important; box-shadow:5px 5px 0 var(--martz-ink) !important;}
+    .btn-wa-icon{width:23px !important; height:23px !important;}
+    .ig-footer{font-size:15px !important; padding:10px 20px 10px 11px !important; gap:10px !important; box-shadow:4px 4px 0 var(--martz-ink) !important;}
+    .ig-footer > span{width:30px !important; height:30px !important; border-radius:10px !important;}
+    .ig-footer svg{width:19px !important; height:19px !important;}
+    .btn-send{font-size:16px !important; padding:14px !important;}
+    .btn-plan{font-size:15.5px !important; padding:13px !important;}
+  }
+
+  /* "qué hacemos" cards */
+  .svc-card{transition:transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;}
+  .svc-card:hover{transform:translateY(-12px) rotate(-1.5deg); box-shadow:12px 16px 0 var(--martz-ink);}
+  .svc-card:nth-child(even):hover{transform:translateY(-12px) rotate(1.5deg);}
+  .svc-icon{transition:transform .3s cubic-bezier(.34,1.56,.64,1);}
+  .svc-card:hover .svc-icon{animation:martz-wobble .6s ease-in-out;}
+  .svc-card:hover .svc-icon svg{transform:scale(1.12);}
+  .svc-icon svg{transition:transform .25s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes martz-wobble{0%,100%{transform:rotate(0);}25%{transform:rotate(-9deg) scale(1.06);}60%{transform:rotate(7deg) scale(1.06);}}
+
+  /* "para quién" zoom */
+  .aud-card{transition:transform .24s cubic-bezier(.34,1.56,.64,1), box-shadow .24s ease;}
+  .aud-card:hover{transform:scale(1.06) translateY(-8px); box-shadow:12px 14px 0 var(--martz-ink); z-index:2;}
+
+  /* plan destacado: en una sola columna el scale y la chapita se comen la tarjeta de arriba */
+  @media (max-width:760px){
+    .plan-pro{transform:none !important; margin-top:30px !important;}
+    .plan-pro:hover{transform:translateY(-6px) !important;}
+  }
+
+  /* fichas de equipo */
+  .founder-card{transition:transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s ease;}
+  .founder-card:hover{transform:translateY(-8px); box-shadow:10px 13px 0 var(--martz-ink);}
+  @media (prefers-reduced-motion: reduce){
+    .svc-card,.aud-card,.founder-card,.hero-nav a{transition:none !important;}
+    .svc-card:hover,.aud-card:hover,.founder-card:hover,.hero-nav a:hover{transform:none !important;}
+    .svc-card:hover .svc-icon{animation:none !important;}
+    .hero-dot-1,.hero-dot-2,.hero-dot-3{animation:none !important;}
+    .to-hero{transition:opacity .2s ease !important;}
+    .wa-float{transition:none !important;}
+    .wa-float:hover{transform:none !important;}
+    .wa-float-btn{animation:none !important;}
+  }
+</style>
+<noscript><style>[data-reveal]{opacity:1 !important;transform:none !important;}</style></noscript>
+
+<style>
+/* estados hover/active/focus (en el template son atributos style-*) */
+.sx1:hover{transform:scale(1.07) translateY(-3px) !important; box-shadow:10px 12px 0 var(--martz-ink) !important}
+.sx1:active{transform:translate(3px,3px) !important; box-shadow:2px 2px 0 var(--martz-ink) !important}
+.sx2:hover{transform:scale(1.04) !important; box-shadow:6px 7px 0 var(--martz-ink) !important}
+.sx2:active{transform:translate(2px,2px) !important; box-shadow:2px 2px 0 var(--martz-ink) !important}
+.sx3:hover{transform:scale(1.09) translateY(-6px) !important}
+.sx4:hover{transform:scale(1.05) !important; box-shadow:7px 9px 0 var(--martz-ink) !important}
+.sx4:active{transform:translate(2px,2px) !important; box-shadow:2px 2px 0 var(--martz-ink) !important}
+.sx5:hover{transform:scale(1.04) !important; box-shadow:6px 7px 0 var(--martz-ink) !important}
+.sx5:active{transform:translate(2px,2px) !important; box-shadow:2px 2px 0 var(--martz-ink) !important}
+.sx6:focus{box-shadow:6px 6px 0 var(--martz-red) !important}
+.sx7:focus{box-shadow:6px 6px 0 var(--martz-red) !important}
+.sx8:focus{box-shadow:6px 6px 0 var(--martz-red) !important}
+.sx9:hover{transform:scale(1.03) !important}
+.sx9:active{transform:translate(2px,2px) !important}
+.sx10:hover{transform:scale(1.06) translateY(-2px) !important; box-shadow:9px 11px 0 var(--martz-ink) !important}
+.sx10:active{transform:translate(3px,3px) !important; box-shadow:2px 2px 0 var(--martz-ink) !important}
+
+</style>
+</head>
+<body>
+
+
+<div style="font-family:var(--font-body); color:var(--martz-ink); overflow-x:hidden;">
+
+  <!-- ═══════════ 1 · HERO ═══════════ -->
+  <section id="inicio" style="position:relative; background:radial-gradient(circle at 50% 30%, #F0505C 0%, var(--martz-red) 58%, var(--martz-red-deep) 100%); padding:32px 24px 120px; text-align:center; overflow:hidden;">
+
+    <div class="hero-nav-wrap">
+      <nav data-reveal="" data-reveal-type="pop" class="hero-nav" aria-label="Atajos a secciones">
+        <a href="#servicios"><span class="nav-full">Qué hacemos</span><span class="nav-short">Servicios</span></a>
+        <a href="#proceso"><span class="nav-full">Cómo trabajamos</span><span class="nav-short">Proceso</span></a>
+        <a href="#equipo">Equipo</a>
+        <a href="#trabajos">Trabajos</a>
+        <a href="#planes">Planes</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+    </div>
+
+    <!-- confetti dots -->
+    <div class="hero-dot-1" style="position:absolute; top:180px; left:8%; width:22px; height:22px; border-radius:50%; background:var(--martz-yellow); border:3px solid var(--martz-ink);"></div>
+    <div class="hero-dot-2" style="position:absolute; top:250px; right:12%; width:16px; height:16px; border-radius:50%; background:var(--martz-teal); border:3px solid var(--martz-ink);"></div>
+    <div class="hero-dot-3" style="position:absolute; bottom:120px; left:16%; width:14px; height:14px; border-radius:4px; background:var(--martz-pink); border:3px solid var(--martz-ink);"></div>
+
+    <div data-reveal="" class="logo-wrap" style="display:flex; justify-content:center; margin-bottom:8px;">
+      <div style="display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:11px; padding:0; background:transparent; border:none;">
+        <span style="font-family:var(--font-display); font-size:112px; line-height:0.9; letter-spacing:0.01em; color:var(--martz-cream); -webkit-text-stroke:10px var(--martz-ink); paint-order:stroke fill; filter:drop-shadow(6px 7px 0 rgba(29,29,29,0.9)); transform:rotate(-2deg);">MARTZ</span>
+        <span style="font-family:var(--font-body); font-weight:700; text-transform:uppercase; letter-spacing:0.42em; text-indent:0.42em; font-size:21px; color:var(--martz-cream);">Studio</span>
+      </div>
+    </div>
+    <h1 data-reveal="" data-reveal-delay="120" style="font-family:var(--font-display); font-weight:400; font-size:clamp(40px,7vw,84px); line-height:0.98; color:var(--martz-cream); margin:12px auto 0; max-width:14ch; -webkit-text-stroke:3px var(--martz-ink); paint-order:stroke fill; text-shadow:5px 6px 0 rgba(29,29,29,.55);">Tu contenido en órbita</h1>
+    <p data-reveal="" data-reveal-delay="240" style="font-size:clamp(17px,2.4vw,22px); font-weight:500; color:var(--martz-cream); margin:22px auto 0; max-width:36ch; opacity:.95;">Estudio de producción y edición de video</p>
+    <div data-reveal="" data-reveal-delay="360" style="margin-top:40px;">
+      <a href="#planes" data-sfx="pop" class="btn-hero sx1" style="display:inline-flex; align-items:center; gap:10px; font-family:var(--font-body); font-weight:700; font-size:22px; padding:20px 44px; color:var(--martz-ink); background:var(--martz-yellow); border:4px solid var(--martz-ink); border-radius:999px; box-shadow:6px 6px 0 var(--martz-ink); cursor:pointer; transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s ease;" >VER PLANES →</a>
+    </div>
+
+
+    <!-- mascot planet peeking from corner -->
+    <div class="hero-mascot" style="position:absolute; right:-34px; bottom:-40px; width:190px; height:190px; animation:martz-float 5s ease-in-out infinite;">
+      <div class="mascot-eyes-wrap" style="position:relative; width:190px; height:190px;">
+        <img src="assets/mascot-happy-v3.png" width="190" height="190" alt="Mascota MARTZ contenta" style="display:block; width:190px; height:190px; object-fit:contain;">
+        <span class="mascot-pupil" data-cx="0.3973" data-cy="0.4634" data-r="0.0523" style="position:absolute; left:calc(39.73% - 9.94px); top:calc(46.34% - 9.94px); width:19.9px; height:19.9px; border-radius:50%; background:#1D1D1D; pointer-events:none; transition:transform .04s linear;"></span>
+        <span class="mascot-pupil" data-cx="0.6551" data-cy="0.4634" data-r="0.0540" style="position:absolute; left:calc(65.51% - 10.26px); top:calc(46.34% - 10.26px); width:20.5px; height:20.5px; border-radius:50%; background:#1D1D1D; pointer-events:none; transition:transform .04s linear;"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 2 · QUÉ HACEMOS ═══════════ -->
+  <section id="servicios" style="background:var(--martz-cream); padding:96px 24px 108px; scroll-margin-top:24px;">
+    <div style="max-width:1120px; margin:0 auto;">
+      <h2 data-reveal="" style="font-family:var(--font-display); font-weight:400; font-size:clamp(34px,5vw,60px); color:var(--martz-red); text-align:center; margin:0; -webkit-text-stroke:2px var(--martz-ink); paint-order:stroke fill;">Qué hacemos</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:28px; margin-top:56px;">
+
+        <div data-reveal="" data-reveal-delay="0" class="svc-card" style="background:var(--martz-white); border:4px solid var(--martz-ink); border-radius:24px; box-shadow:6px 6px 0 var(--martz-ink); padding:32px 26px; text-align:center;">
+          <div class="svc-icon" style="width:88px; height:88px; margin:0 auto 20px; border-radius:22px; background:var(--martz-yellow); border:4px solid var(--martz-ink); display:flex; align-items:center; justify-content:center;">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="5" width="22" height="38" rx="5"></rect><polygon points="21,18 21,30 31,24" fill="#1D1D1D" stroke="none"></polygon></svg>
+          </div>
+          <h3 style="font-size:20px; font-weight:700; margin:0 0 8px;">Reels &amp; Shorts</h3>
+          <p style="font-size:15px; line-height:1.5; color:var(--text-muted); margin:0;">Videos verticales con corte, ritmo y hook.</p>
+        </div>
+
+        <div data-reveal="" data-reveal-delay="120" class="svc-card" style="background:var(--martz-white); border:4px solid var(--martz-ink); border-radius:24px; box-shadow:6px 6px 0 var(--martz-ink); padding:32px 26px; text-align:center;">
+          <div class="svc-icon" style="width:88px; height:88px; margin:0 auto 20px; border-radius:22px; background:var(--martz-teal); border:4px solid var(--martz-ink); display:flex; align-items:center; justify-content:center;">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="12" width="36" height="24" rx="6"></rect><polygon points="21,20 21,28 29,24" fill="#1D1D1D" stroke="none"></polygon></svg>
+          </div>
+          <h3 style="font-size:20px; font-weight:700; margin:0 0 8px;">YouTube largos</h3>
+          <p style="font-size:15px; line-height:1.5; color:var(--text-muted); margin:0;">Videos extensos con ritmo, cortes, retención y storytelling.</p>
+        </div>
+
+        <div data-reveal="" data-reveal-delay="240" class="svc-card" style="background:var(--martz-white); border:4px solid var(--martz-ink); border-radius:24px; box-shadow:6px 6px 0 var(--martz-ink); padding:32px 26px; text-align:center;">
+          <div class="svc-icon" style="width:88px; height:88px; margin:0 auto 20px; border-radius:22px; background:var(--martz-pink); border:4px solid var(--martz-ink); display:flex; align-items:center; justify-content:center;">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20 L8 28 L18 28 L32 38 L32 10 L18 20 Z"></path><path d="M37 19 Q41 24 37 29"></path></svg>
+          </div>
+          <h3 style="font-size:20px; font-weight:700; margin:0 0 8px;">Videos para marcas</h3>
+          <p style="font-size:15px; line-height:1.5; color:var(--text-muted); margin:0;">Piezas publicitarias que venden.</p>
+        </div>
+
+        <div data-reveal="" data-reveal-delay="360" class="svc-card" style="background:var(--martz-white); border:4px solid var(--martz-ink); border-radius:24px; box-shadow:6px 6px 0 var(--martz-ink); padding:32px 26px; text-align:center;">
+          <div class="svc-icon" style="width:88px; height:88px; margin:0 auto 20px; border-radius:22px; background:var(--martz-blue); border:4px solid var(--martz-ink); display:flex; align-items:center; justify-content:center;">
+            <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 L27 18 L39 21 L27 24 L24 36 L21 24 L9 21 L21 18 Z"></path><circle cx="38" cy="38" r="4"></circle></svg>
+          </div>
+          <h3 style="font-size:20px; font-weight:700; margin:0 0 8px;">Motion graphics</h3>
+          <p style="font-size:15px; line-height:1.5; color:var(--text-muted); margin:0;">Animación, títulos y gráficos con onda propia.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 3 · CÓMO TRABAJAMOS ═══════════ -->
+  <section id="proceso" style="position:relative; background:var(--martz-red); padding:96px 24px 108px; overflow:hidden; scroll-margin-top:24px;">
+    <div style="max-width:1080px; margin:0 auto;">
+      <h2 data-reveal="" style="font-family:var(--font-display); font-weight:400; font-size:clamp(34px,5vw,60px); color:var(--martz-cream); text-align:center; margin:0 0 16px; -webkit-text-stroke:2px var(--martz-ink); paint-order:stroke fill; text-shadow:4px 5px 0 rgba(29,29,29,.5);">Cómo trabajamos</h2>
+      <p data-reveal="" data-reveal-delay="100" style="text-align:center; font-size:17px; line-height:1.6; color:var(--martz-cream); opacity:.92; max-width:52ch; margin:0 auto 60px;">No entregamos videos sueltos: entregamos un sistema de contenido que crece mes a mes.</p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:28px;">
+
+        <div data-reveal="" data-reveal-type="pop" data-reveal-delay="0" class="svc-card" style="background:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:26px; box-shadow:7px 7px 0 var(--martz-ink); padding:36px 30px 34px;">
+          <div class="svc-icon" style="width:74px; height:74px; margin:0 0 20px; border-radius:50%; background:var(--martz-yellow); border:4px solid var(--martz-ink); box-shadow:4px 4px 0 var(--martz-ink); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:36px; color:var(--martz-ink);">1</div>
+          <h3 style="font-size:22px; font-weight:700; margin:0 0 10px; color:var(--martz-ink);">Estrategia de contenido</h3>
+          <p style="font-size:15.5px; line-height:1.6; color:var(--text-muted); margin:0;">Analizamos tu mercado, tu competencia y las tendencias del momento para armar una estrategia con pies y cabeza: qué formatos te convienen, con qué frecuencia publicar y qué tipo de video te va a traer resultados. Nada de improvisar.</p>
+        </div>
+
+        <div data-reveal="" data-reveal-type="pop" data-reveal-delay="160" class="svc-card" style="background:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:26px; box-shadow:7px 7px 0 var(--martz-ink); padding:36px 30px 34px;">
+          <div class="svc-icon" style="width:74px; height:74px; margin:0 0 20px; border-radius:50%; background:var(--martz-teal); border:4px solid var(--martz-ink); box-shadow:4px 4px 0 var(--martz-ink); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:36px; color:var(--martz-ink);">2</div>
+          <h3 style="font-size:22px; font-weight:700; margin:0 0 10px; color:var(--martz-ink);">Gestión y optimización</h3>
+          <p style="font-size:15.5px; line-height:1.6; color:var(--text-muted); margin:0;">Ahorrá tiempo y maximizá tu alcance: nos ocupamos de las publicaciones, los títulos, las miniaturas, las descripciones y los horarios. Vos grabás, nosotros nos encargamos de que cada video salga en el mejor momento y de la mejor forma.</p>
+        </div>
+
+        <div data-reveal="" data-reveal-type="pop" data-reveal-delay="320" class="svc-card" style="background:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:26px; box-shadow:7px 7px 0 var(--martz-ink); padding:36px 30px 34px;">
+          <div class="svc-icon" style="width:74px; height:74px; margin:0 0 20px; border-radius:50%; background:var(--martz-pink); border:4px solid var(--martz-ink); box-shadow:4px 4px 0 var(--martz-ink); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:36px; color:var(--martz-ink);">3</div>
+          <h3 style="font-size:22px; font-weight:700; margin:0 0 10px; color:var(--martz-ink);">Objetivos y seguimiento</h3>
+          <p style="font-size:15.5px; line-height:1.6; color:var(--text-muted); margin:0;">Definimos juntos a dónde querés llegar. Analizamos métricas de retención, alcance y crecimiento mes a mes para saber qué está funcionando. Ajustamos la estrategia según los resultados reales.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 3.5 · NUESTRO EQUIPO ═══════════ -->
+  <section id="equipo" style="background:var(--martz-cream); padding:96px 24px 108px; scroll-margin-top:24px;">
+    <div style="max-width:960px; margin:0 auto; text-align:center;">
+      <h2 data-reveal="" style="font-family:var(--font-display); font-weight:400; font-size:clamp(34px,5vw,60px); color:var(--martz-red); margin:0 0 52px; -webkit-text-stroke:2px var(--martz-ink); paint-order:stroke fill;">Nuestro equipo</h2>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:28px; margin-bottom:64px;">
+
+        <!-- FOTO: reemplazar el bloque .founder-photo por <img src="../../assets/team-lucas.jpg" ...> -->
+        <div data-reveal="" data-reveal-type="left" class="founder-card" style="background:var(--martz-white); border:4px solid var(--martz-ink); border-radius:26px; box-shadow:7px 7px 0 var(--martz-ink); padding:34px 28px 30px; text-align:center;">
+          <div class="founder-photo" style="width:132px; height:132px; margin:0 auto 18px; border-radius:50%; background:var(--martz-yellow); border:5px solid var(--martz-ink); box-shadow:4px 5px 0 var(--martz-ink); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:46px; color:var(--martz-ink); overflow:hidden;">LM</div>
+          <h3 style="font-size:24px; font-weight:700; margin:0 0 4px; color:var(--martz-ink);">Lucas Martorelli</h3>
+          <p style="margin:0 0 20px; font-size:14px; font-weight:700; letter-spacing:.06em; color:var(--martz-red);">CO-FUNDADOR</p>
+          <div style="display:flex; justify-content:center; gap:14px; margin-bottom:22px;">
+            <div style="flex:1; max-width:130px; background:var(--martz-cream); border:3px solid var(--martz-ink); border-radius:16px; padding:12px 8px;">
+              <div style="font-family:var(--font-display); font-size:28px; color:var(--martz-red); line-height:1;">+6</div>
+              <div style="font-size:11.5px; font-weight:700; letter-spacing:.03em; color:var(--text-muted); margin-top:4px;">AÑOS DE EXPERIENCIA</div>
+            </div>
+            <div style="flex:1; max-width:130px; background:var(--martz-cream); border:3px solid var(--martz-ink); border-radius:16px; padding:12px 8px;">
+              <div style="font-family:var(--font-display); font-size:28px; color:var(--martz-red); line-height:1;">+1700</div>
+              <div style="font-size:11.5px; font-weight:700; letter-spacing:.03em; color:var(--text-muted); margin-top:4px;">VIDEOS EDITADOS</div>
+            </div>
+          </div>
+          <a href="https://instagram.com/lucas.martorelli" target="_blank" rel="noopener" data-sfx="pop" style="display:inline-flex; align-items:center; gap:8px; font-size:14.5px; font-weight:700; padding:10px 20px; background:var(--martz-pink); color:var(--martz-ink); border:3px solid var(--martz-ink); border-radius:999px; box-shadow:3px 3px 0 var(--martz-ink);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D1D1D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1.2" fill="#1D1D1D" stroke="none"></circle></svg>
+            @lucas.martorelli
+          </a>
+        </div>
+
+        <!-- FOTO: reemplazar el bloque .founder-photo por <img src="../../assets/team-tomas.jpg" ...> -->
+        <div data-reveal="" data-reveal-type="right" class="founder-card" style="background:var(--martz-white); border:4px solid var(--martz-ink); border-radius:26px; box-shadow:7px 7px 0 var(--martz-ink); padding:34px 28px 30px; text-align:center;">
+          <div class="founder-photo" style="width:132px; height:132px; margin:0 auto 18px; border-radius:50%; background:var(--martz-teal); border:5px solid var(--martz-ink); box-shadow:4px 5px 0 var(--martz-ink); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:46px; color:var(--martz-ink); overflow:hidden;">TS</div>
+          <h3 style="font-size:24px; font-weight:700; margin:0 0 4px; color:var(--martz-ink);">Tomás Salvadori</h3>
+          <p style="margin:0 0 20px; font-size:14px; font-weight:700; letter-spacing:.06em; color:var(--martz-red);">CO-FUNDADOR</p>
+          <div style="display:flex; justify-content:center; gap:14px; margin-bottom:22px;">
+            <div style="flex:1; max-width:130px; background:var(--martz-cream); border:3px solid var(--martz-ink); border-radius:16px; padding:12px 8px;">
+              <div style="font-family:var(--font-display); font-size:28px; color:var(--martz-red); line-height:1;">+8</div>
+              <div style="font-size:11.5px; font-weight:700; letter-spacing:.03em; color:var(--text-muted); margin-top:4px;">AÑOS DE EXPERIENCIA</div>
+            </div>
+            <div style="flex:1; max-width:130px; background:var(--martz-cream); border:3px solid var(--martz-ink); border-radius:16px; padding:12px 8px;">
+              <div style="font-family:var(--font-display); font-size:28px; color:var(--martz-red); line-height:1;">+2000</div>
+              <div style="font-size:11.5px; font-weight:700; letter-spacing:.03em; color:var(--text-muted); margin-top:4px;">VIDEOS EDITADOS</div>
+            </div>
+          </div>
+          <a href="https://instagram.com/tomisalvadori" target="_blank" rel="noopener" data-sfx="pop" style="display:inline-flex; align-items:center; gap:8px; font-size:14.5px; font-weight:700; padding:10px 20px; background:var(--martz-pink); color:var(--martz-ink); border:3px solid var(--martz-ink); border-radius:999px; box-shadow:3px 3px 0 var(--martz-ink);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D1D1D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1.2" fill="#1D1D1D" stroke="none"></circle></svg>
+            @tomisalvadori
+          </a>
+        </div>
+
+      </div>
+
+      <p data-reveal="" style="font-size:16px; font-weight:700; letter-spacing:.05em; color:var(--text-muted); margin:0 0 26px;">Y UN EQUIPO DETRÁS</p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:22px; max-width:620px; margin:0 auto;">
+        <div data-reveal="" data-reveal-delay="120" class="svc-card" style="background:var(--martz-white); border:4px solid var(--martz-ink); border-radius:20px; box-shadow:5px 5px 0 var(--martz-ink); padding:24px 16px;">
+          <div class="svc-icon" style="width:56px; height:56px; margin:0 auto 14px; border-radius:14px; background:var(--martz-yellow); border:3px solid var(--martz-ink); display:flex; align-items:center; justify-content:center;"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="14" width="36" height="20" rx="4"></rect><path d="M16 14 L22 34 M32 14 L26 34"></path></svg></div>
+          <h3 style="font-size:16px; font-weight:700; margin:0;">Editores</h3>
+        </div>
+        <div data-reveal="" data-reveal-delay="220" class="svc-card" style="background:var(--martz-white); border:4px solid var(--martz-ink); border-radius:20px; box-shadow:5px 5px 0 var(--martz-ink); padding:24px 16px;">
+          <div class="svc-icon" style="width:56px; height:56px; margin:0 auto 14px; border-radius:14px; background:var(--martz-teal); border:3px solid var(--martz-ink); display:flex; align-items:center; justify-content:center;"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="32" height="32" rx="5"></rect><path d="M8 30 L18 20 L26 28 L32 22 L40 30"></path><circle cx="18" cy="17" r="2.6"></circle></svg></div>
+          <h3 style="font-size:16px; font-weight:700; margin:0;">Diseñadores gráficos</h3>
+        </div>
+        <div data-reveal="" data-reveal-delay="320" class="svc-card" style="background:var(--martz-white); border:4px solid var(--martz-ink); border-radius:20px; box-shadow:5px 5px 0 var(--martz-ink); padding:24px 16px;">
+          <div class="svc-icon" style="width:56px; height:56px; margin:0 auto 14px; border-radius:14px; background:var(--martz-pink); border:3px solid var(--martz-ink); display:flex; align-items:center; justify-content:center;"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="17" width="26" height="18" rx="4"></rect><path d="M31 24 L43 18 V34 L31 28 Z"></path><circle cx="13" cy="11" r="4"></circle><circle cx="24" cy="11" r="4"></circle></svg></div>
+          <h3 style="font-size:16px; font-weight:700; margin:0;">Filmakers</h3>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 4 · PARA QUIÉN ═══════════ -->
+  <section style="background:var(--martz-cream); padding:96px 24px 108px;">
+    <div style="max-width:1000px; margin:0 auto;">
+      <h2 data-reveal="" style="font-family:var(--font-display); font-weight:400; font-size:clamp(34px,5vw,60px); color:var(--martz-red); text-align:center; margin:0 0 56px; -webkit-text-stroke:2px var(--martz-ink); paint-order:stroke fill;">Para quién</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:32px;">
+
+        <div data-reveal="" data-reveal-type="left" class="aud-card" style="background:var(--martz-teal); border:4px solid var(--martz-ink); border-radius:28px; box-shadow:7px 7px 0 var(--martz-ink); padding:40px 34px;">
+          <div style="width:76px; height:76px; border-radius:20px; background:var(--martz-cream); border:4px solid var(--martz-ink); display:flex; align-items:center; justify-content:center; margin-bottom:22px;">
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="16" r="8"></circle><path d="M10 40 Q10 26 24 26 Q38 26 38 40"></path></svg>
+          </div>
+          <h3 style="font-size:26px; font-weight:700; margin:0 0 10px; color:var(--martz-ink);">Creadores</h3>
+          <p style="font-size:16px; line-height:1.55; color:var(--martz-ink); margin:0;">Youtubers, streamers e influencers que quieren subir más y mejor sin vivir editando.</p>
+        </div>
+
+        <div data-reveal="" data-reveal-type="pop" class="aud-card" style="background:var(--martz-yellow); border:4px solid var(--martz-ink); border-radius:28px; box-shadow:7px 7px 0 var(--martz-ink); padding:40px 34px;">
+          <div style="width:76px; height:76px; border-radius:20px; background:var(--martz-cream); border:4px solid var(--martz-ink); display:flex; align-items:center; justify-content:center; margin-bottom:22px;">
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="10" width="30" height="30" rx="4"></rect><line x1="17" y1="18" x2="31" y2="18"></line><line x1="17" y1="24" x2="31" y2="24"></line><line x1="17" y1="30" x2="25" y2="30"></line></svg>
+          </div>
+          <h3 style="font-size:26px; font-weight:700; margin:0 0 10px; color:var(--martz-ink);">Marcas</h3>
+          <p style="font-size:16px; line-height:1.55; color:var(--martz-ink); margin:0;">Empresas y emprendimientos que necesitan contenido audiovisual con identidad y constancia.</p>
+        </div>
+
+        <div data-reveal="" data-reveal-type="right" class="aud-card" style="background:var(--martz-pink); border:4px solid var(--martz-ink); border-radius:28px; box-shadow:7px 7px 0 var(--martz-ink); padding:40px 34px;">
+          <div style="width:76px; height:76px; border-radius:20px; background:var(--martz-cream); border:4px solid var(--martz-ink); display:flex; align-items:center; justify-content:center; margin-bottom:22px;">
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 34 V10 L38 7 V31"></path><circle cx="15" cy="34" r="5"></circle><circle cx="33" cy="31" r="5"></circle></svg>
+          </div>
+          <h3 style="font-size:26px; font-weight:700; margin:0 0 10px; color:var(--martz-ink);">Artistas</h3>
+          <p style="font-size:16px; line-height:1.55; color:var(--martz-ink); margin:0;">Músicos, bandas y proyectos creativos que necesitan videoclips, visuales y contenido con estética propia.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 4.5 · NUESTRO TRABAJO ═══════════ -->
+  <section id="trabajos" style="background:var(--martz-red); padding:96px 24px 108px; scroll-margin-top:24px;">
+    <div style="max-width:1080px; margin:0 auto;">
+      <h2 data-reveal="" style="font-family:var(--font-display); font-weight:400; font-size:clamp(34px,5vw,60px); color:var(--martz-cream); text-align:center; margin:0 0 16px; -webkit-text-stroke:2px var(--martz-ink); paint-order:stroke fill; text-shadow:4px 5px 0 rgba(29,29,29,.5);">Nuestro trabajo</h2>
+      <p data-reveal="" data-reveal-delay="100" style="text-align:center; font-size:16px; color:var(--martz-cream); opacity:.9; margin:0 0 56px;">Muestras próximamente — acá van los videos reales.</p>
+
+      <!-- ─── Shorts / Reels ─── -->
+      <div data-reveal="" style="display:flex; align-items:center; gap:16px; margin-bottom:26px;">
+        <span style="font-size:15px; font-weight:700; letter-spacing:.06em; color:var(--martz-ink); background:var(--martz-yellow); border:3px solid var(--martz-ink); border-radius:999px; padding:9px 20px; box-shadow:3px 3px 0 var(--martz-ink); white-space:nowrap;">SHORTS / REELS</span>
+        <span style="flex:1; height:4px; background:var(--martz-ink); border-radius:999px; opacity:.55;"></span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:24px; margin-bottom:72px;">
+        <div data-reveal="" data-reveal-delay="0" class="aud-card" style="aspect-ratio:9/16; background:var(--martz-ink); border:4px solid var(--martz-ink); border-radius:22px; box-shadow:6px 6px 0 rgba(29,29,29,.5); display:flex; align-items:center; justify-content:center; position:relative;">
+          <svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="var(--martz-cream)" stroke-width="3.4"></circle><polygon points="19,15 19,33 34,24" fill="var(--martz-cream)"></polygon></svg>
+          <span style="position:absolute; bottom:16px; left:16px; font-size:12px; font-weight:700; letter-spacing:.05em; color:var(--martz-cream); opacity:.7;">PLACEHOLDER</span>
+        </div>
+        <div data-reveal="" data-reveal-delay="120" class="aud-card" style="aspect-ratio:9/16; background:var(--martz-red-deep); border:4px solid var(--martz-ink); border-radius:22px; box-shadow:6px 6px 0 rgba(29,29,29,.5); display:flex; align-items:center; justify-content:center; position:relative;">
+          <svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="var(--martz-cream)" stroke-width="3.4"></circle><polygon points="19,15 19,33 34,24" fill="var(--martz-cream)"></polygon></svg>
+          <span style="position:absolute; bottom:16px; left:16px; font-size:12px; font-weight:700; letter-spacing:.05em; color:var(--martz-cream); opacity:.7;">PLACEHOLDER</span>
+        </div>
+        <div data-reveal="" data-reveal-delay="240" class="aud-card" style="aspect-ratio:9/16; background:var(--martz-ink); border:4px solid var(--martz-ink); border-radius:22px; box-shadow:6px 6px 0 rgba(29,29,29,.5); display:flex; align-items:center; justify-content:center; position:relative;">
+          <svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="var(--martz-cream)" stroke-width="3.4"></circle><polygon points="19,15 19,33 34,24" fill="var(--martz-cream)"></polygon></svg>
+          <span style="position:absolute; bottom:16px; left:16px; font-size:12px; font-weight:700; letter-spacing:.05em; color:var(--martz-cream); opacity:.7;">PLACEHOLDER</span>
+        </div>
+        <div data-reveal="" data-reveal-delay="360" class="aud-card" style="aspect-ratio:9/16; background:var(--martz-red-deep); border:4px solid var(--martz-ink); border-radius:22px; box-shadow:6px 6px 0 rgba(29,29,29,.5); display:flex; align-items:center; justify-content:center; position:relative;">
+          <svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="var(--martz-cream)" stroke-width="3.4"></circle><polygon points="19,15 19,33 34,24" fill="var(--martz-cream)"></polygon></svg>
+          <span style="position:absolute; bottom:16px; left:16px; font-size:12px; font-weight:700; letter-spacing:.05em; color:var(--martz-cream); opacity:.7;">PLACEHOLDER</span>
+        </div>
+      </div>
+
+      <!-- ─── Videos largos YouTube ─── -->
+      <div data-reveal="" style="display:flex; align-items:center; gap:16px; margin-bottom:26px;">
+        <span style="font-size:15px; font-weight:700; letter-spacing:.06em; color:var(--martz-ink); background:var(--martz-teal); border:3px solid var(--martz-ink); border-radius:999px; padding:9px 20px; box-shadow:3px 3px 0 var(--martz-ink); white-space:nowrap;">VIDEOS LARGOS · YOUTUBE</span>
+        <span style="flex:1; height:4px; background:var(--martz-ink); border-radius:999px; opacity:.55;"></span>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:24px;">
+        <div data-reveal="" data-reveal-type="left" data-reveal-delay="0" class="aud-card" style="aspect-ratio:16/9; background:var(--martz-ink); border:4px solid var(--martz-ink); border-radius:22px; box-shadow:6px 6px 0 rgba(29,29,29,.5); display:flex; align-items:center; justify-content:center; position:relative;">
+          <svg width="58" height="58" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="var(--martz-cream)" stroke-width="3.4"></circle><polygon points="19,15 19,33 34,24" fill="var(--martz-cream)"></polygon></svg>
+          <span style="position:absolute; bottom:16px; left:16px; font-size:12px; font-weight:700; letter-spacing:.05em; color:var(--martz-cream); opacity:.7;">PLACEHOLDER</span>
+        </div>
+        <div data-reveal="" data-reveal-type="right" data-reveal-delay="140" class="aud-card" style="aspect-ratio:16/9; background:var(--martz-red-deep); border:4px solid var(--martz-ink); border-radius:22px; box-shadow:6px 6px 0 rgba(29,29,29,.5); display:flex; align-items:center; justify-content:center; position:relative;">
+          <svg width="58" height="58" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="var(--martz-cream)" stroke-width="3.4"></circle><polygon points="19,15 19,33 34,24" fill="var(--martz-cream)"></polygon></svg>
+          <span style="position:absolute; bottom:16px; left:16px; font-size:12px; font-weight:700; letter-spacing:.05em; color:var(--martz-cream); opacity:.7;">PLACEHOLDER</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 5 · PLANES Y PRECIOS ═══════════ -->
+  <section id="planes" style="background:#D8F3EF; padding:96px 24px 108px; scroll-margin-top:24px;">
+    <div style="max-width:1080px; margin:0 auto;">
+      <h2 data-reveal="" style="font-family:var(--font-display); font-weight:400; font-size:clamp(34px,5vw,60px); color:var(--martz-red); text-align:center; margin:0 0 12px; -webkit-text-stroke:2px var(--martz-ink); paint-order:stroke fill;">Planes y precios</h2>
+      <p data-reveal="" data-reveal-delay="100" style="text-align:center; font-size:17px; color:var(--martz-ink); margin:0 auto 56px; max-width:40ch;">Elegí el plan que va con tu ritmo, o armá el tuyo desde cero. Todos incluyen revisiones y entrega optimizada.</p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:28px; align-items:center;">
+
+        <!-- Plan 1 · casual -->
+        <div data-reveal="" data-reveal-delay="0" class="founder-card" style="background:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:26px; box-shadow:6px 6px 0 var(--martz-ink); padding:36px 28px;">
+          
+          <p style="margin:6px 0 20px; color:var(--text-muted); font-size:14.5px;">La forma más simple de empezar...</p>
+          <div style="font-family:var(--font-display); font-size:46px; color:var(--martz-red); -webkit-text-stroke:2px var(--martz-ink); paint-order:stroke fill; line-height:1;">Inicial</div>
+          <div style="font-size:13px; color:var(--text-muted); margin:6px 0 6px;">A partir de:</div>
+          
+          <ul style="list-style:none; padding:0; margin:0 0 28px; display:flex; flex-direction:column; gap:12px; font-size:15px;">
+            <li>✔ +8 videos cortos</li>
+            <li>✔ +2 videos largos</li>
+            <li>✔ Miniaturas</li>
+            <li>✔ 1 ronda de revisión</li>
+            
+          </ul>
+          <a href="#contacto" class="btn-plan sx2" style="display:block; text-align:center; font-weight:700; font-size:16px; padding:14px; background:var(--martz-cream); color:var(--martz-ink); border:4px solid var(--martz-ink); border-radius:999px; box-shadow:4px 4px 0 var(--martz-ink); transition:transform .16s cubic-bezier(.34,1.56,.64,1), box-shadow .16s ease;" data-sfx="pop" >Elegir plan</a>
+        </div>
+
+        <!-- Plan 2 · recomendado -->
+        <div data-reveal="" data-reveal-delay="140" class="plan-pro sx3" style="position:relative; background:var(--martz-white); border:5px solid var(--martz-ink); border-radius:28px; box-shadow:9px 9px 0 var(--martz-ink); padding:52px 30px 40px; transform:scale(1.06); transition:transform .2s ease;" >
+          <span style="position:absolute; top:-20px; left:50%; transform:translateX(-50%) rotate(-3deg); background:var(--martz-yellow); color:var(--martz-ink); font-weight:700; font-size:14px; letter-spacing:.06em; padding:8px 18px; border:4px solid var(--martz-ink); border-radius:999px; box-shadow:3px 3px 0 var(--martz-ink); white-space:nowrap;">★ MÁS ELEGIDO</span>
+          
+          <p style="margin:6px 0 20px; color:var(--text-muted); font-size:14.5px;">Todo resuelto, nosotros hacemos <br>el resto.</p>
+          <div style="font-family:var(--font-display); font-size:54px; color:var(--martz-red); -webkit-text-stroke:2px var(--martz-ink); paint-order:stroke fill; line-height:1;">Pro</div>
+          <div style="font-size:13px; color:var(--text-muted); margin:6px 0 6px;">A partir de:</div>
+          
+          <ul style="list-style:none; padding:0; margin:0 0 28px; display:flex; flex-direction:column; gap:12px; font-size:15px;">
+            <li>✔ +20 videos cortos</li>
+            <li>✔ +6 videos largos</li>
+            <li>✔ Miniaturas y títulos a medida</li>
+            <li>✔ 1 ronda de revisión</li>
+            <li>✔ Estrategia y gestión de subidas</li>
+            <li>✔ Reporte mensual de resultados</li>
+            <li>✔ Entrega prioritaria</li>
+          </ul>
+          <a href="#contacto" class="btn-plan sx4" style="display:block; text-align:center; font-weight:700; font-size:17px; padding:16px; background:var(--martz-red); color:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:999px; box-shadow:5px 5px 0 var(--martz-ink); transition:transform .16s cubic-bezier(.34,1.56,.64,1), box-shadow .16s ease;" data-sfx="pop" >Elegir plan</a>
+        </div>
+
+        <!-- Plan 3 · a medida -->
+        <div data-reveal="" data-reveal-delay="280" class="founder-card" style="background:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:26px; box-shadow:6px 6px 0 var(--martz-ink); padding:36px 28px;">
+          
+          <p style="margin:6px 0 20px; color:var(--text-muted); font-size:14.5px;">¿Buscás otra cosa? Lo diseñamos con vos.</p>
+          <div style="font-family:var(--font-display); font-size:46px; color:var(--martz-red); -webkit-text-stroke:2px var(--martz-ink); paint-order:stroke fill; line-height:1;">A medida</div>
+          <div style="font-size:13px; color:var(--text-muted); margin:6px 0 24px;">presupuesto según tu proyecto</div>
+          <ul style="list-style:none; padding:0; margin:0 0 28px; display:flex; flex-direction:column; gap:12px; font-size:15px;">
+            <li>✔ Volumen y formatos a elección</li>
+            <li>✔ Videoclips, spots o campañas puntuales</li>
+            <li>✔ Equipo dedicado según la necesidad</li>
+            
+          </ul>
+          <a href="#contacto" class="btn-plan sx5" style="display:block; text-align:center; font-weight:700; font-size:16px; padding:14px; background:var(--martz-cream); color:var(--martz-ink); border:4px solid var(--martz-ink); border-radius:999px; box-shadow:4px 4px 0 var(--martz-ink); transition:transform .16s cubic-bezier(.34,1.56,.64,1), box-shadow .16s ease;" data-sfx="pop" >Contanos qué necesitás</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 6 · POR QUÉ ELEGIRNOS ═══════════ -->
+  <section style="background:var(--martz-red); padding:96px 24px 108px;">
+    <div style="max-width:820px; margin:0 auto;">
+      <h2 data-reveal="" style="font-family:var(--font-display); font-weight:400; font-size:clamp(34px,5vw,60px); color:var(--martz-cream); text-align:center; margin:0 0 56px; -webkit-text-stroke:2px var(--martz-ink); paint-order:stroke fill; text-shadow:4px 5px 0 rgba(29,29,29,.5);">Por qué elegirnos</h2>
+      <div style="display:flex; flex-direction:column; gap:22px;">
+
+        <div data-reveal="" data-reveal-type="left" style="display:flex; align-items:center; gap:22px; background:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:22px; box-shadow:6px 6px 0 var(--martz-ink); padding:22px 26px;">
+          <div style="flex:none; width:64px; height:64px; border-radius:16px; background:var(--martz-yellow); border:4px solid var(--martz-ink); display:flex; align-items:center; justify-content:center;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><polygon points="26,5 12,27 23,27 20,43 34,20 24,20"></polygon></svg></div>
+          <div><h3 style="margin:0 0 4px; font-size:19px; font-weight:700;">Entregas rápidas</h3><p style="margin:0; font-size:15px; color:var(--text-muted); line-height:1.5;">Cumplimos plazos acordados.</p></div>
+        </div>
+
+        <div data-reveal="" data-reveal-type="right" style="display:flex; align-items:center; gap:22px; background:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:22px; box-shadow:6px 6px 0 var(--martz-ink); padding:22px 26px;">
+          <div style="flex:none; width:64px; height:64px; border-radius:16px; background:var(--martz-teal); border:4px solid var(--martz-ink); display:flex; align-items:center; justify-content:center;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 5 L29 18 L43 19 L32 28 L36 42 L24 34 L12 42 L16 28 L5 19 L19 18 Z"></path></svg></div>
+          <div><h3 style="margin:0 0 4px; font-size:19px; font-weight:700;">Calidad que se nota</h3><p style="margin:0; font-size:15px; color:var(--text-muted); line-height:1.5;">Cada recorte, transición y color pensado al detalle.</p></div>
+        </div>
+
+        <div data-reveal="" data-reveal-type="left" style="display:flex; align-items:center; gap:22px; background:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:22px; box-shadow:6px 6px 0 var(--martz-ink); padding:22px 26px;">
+          <div style="flex:none; width:64px; height:64px; border-radius:16px; background:var(--martz-pink); border:4px solid var(--martz-ink); display:flex; align-items:center; justify-content:center;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 10 h32 a2 2 0 0 1 2 2 v20 a2 2 0 0 1 -2 2 H20 l-8 8 v-8 H8 a2 2 0 0 1 -2 -2 V12 a2 2 0 0 1 2 -2 Z"></path></svg></div>
+          <div><h3 style="margin:0 0 4px; font-size:19px; font-weight:700;">Comunicación clara</h3><p style="margin:0; font-size:15px; color:var(--text-muted); line-height:1.5;">Siempre sabés en qué anda tu proyecto.</p></div>
+        </div>
+
+        <div data-reveal="" data-reveal-type="right" style="display:flex; align-items:center; gap:22px; background:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:22px; box-shadow:6px 6px 0 var(--martz-ink); padding:22px 26px;">
+          <div style="flex:none; width:64px; height:64px; border-radius:16px; background:var(--martz-blue); border:4px solid var(--martz-ink); display:flex; align-items:center; justify-content:center;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M16 8 h16 v10 a8 8 0 0 1 -16 0 Z"></path><path d="M16 12 H9 v4 a6 6 0 0 0 7 5"></path><path d="M32 12 h7 v4 a6 6 0 0 1 -7 5"></path><line x1="24" y1="26" x2="24" y2="34"></line><rect x="17" y="34" width="14" height="6" rx="2"></rect></svg></div>
+          <div><h3 style="margin:0 0 4px; font-size:19px; font-weight:700;">Experiencia real</h3><p style="margin:0; font-size:15px; color:var(--text-muted); line-height:1.5;">Años de experiencia editando para creadores y agencias.</p></div>
+        </div>
+
+        <div data-reveal="" data-reveal-type="left" style="display:flex; align-items:center; gap:22px; background:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:22px; box-shadow:6px 6px 0 var(--martz-ink); padding:22px 26px;">
+          <div style="flex:none; width:64px; height:64px; border-radius:16px; background:var(--martz-yellow); border:4px solid var(--martz-ink); display:flex; align-items:center; justify-content:center;"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="#1D1D1D" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M24 40 C10 30 6 22 6 16 a8 8 0 0 1 18 -2 a8 8 0 0 1 18 2 c0 6 -4 14 -18 24 Z"></path></svg></div>
+          <div><h3 style="margin:0 0 4px; font-size:19px; font-weight:700;">Precio justo</h3><p style="margin:0; font-size:15px; color:var(--text-muted); line-height:1.5;">Sabés cuánto pagás desde el primer día.</p></div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 7 · CONTACTO ═══════════ -->
+  <section id="contacto" style="position:relative; background:var(--martz-cream); padding:96px 24px 120px; overflow:hidden; scroll-margin-top:24px;">
+    <div style="max-width:640px; margin:0 auto; text-align:center;">
+      <h2 data-reveal="" style="font-family:var(--font-display); font-weight:400; font-size:clamp(38px,6vw,68px); color:var(--martz-red); margin:0 0 12px; -webkit-text-stroke:2px var(--martz-ink); paint-order:stroke fill;">Trabajemos juntos</h2>
+      <p data-reveal="" data-reveal-delay="100" style="font-size:17px; color:var(--text-muted); margin:0 0 44px;">Contanos qué necesitás y te respondemos en el día.</p>
+
+      <form data-reveal="" data-reveal-delay="200" id="contact-form" style="display:flex; flex-direction:column; gap:18px; text-align:left;">
+        <input class="sx6" type="text" name="name" placeholder="Tu nombre" required="" style="font-family:var(--font-body); font-size:16px; padding:16px 20px; border:4px solid var(--martz-ink); border-radius:16px; background:var(--martz-white); box-shadow:4px 4px 0 var(--martz-ink); outline:none;" >
+        <input class="sx7" type="email" name="email" placeholder="Tu email" required="" style="font-family:var(--font-body); font-size:16px; padding:16px 20px; border:4px solid var(--martz-ink); border-radius:16px; background:var(--martz-white); box-shadow:4px 4px 0 var(--martz-ink); outline:none;" >
+        <textarea class="sx8" name="message" placeholder="Contanos sobre tu proyecto" rows="4" style="font-family:var(--font-body); font-size:16px; padding:16px 20px; border:4px solid var(--martz-ink); border-radius:16px; background:var(--martz-white); box-shadow:4px 4px 0 var(--martz-ink); outline:none; resize:vertical;" ></textarea>
+        <p class="form-error" style="display:none; margin:0; color:var(--martz-red); font-weight:700; font-size:14px;"></p>
+        <button type="submit" data-sfx="pop" class="btn-send sx9" style="font-family:var(--font-body); font-weight:700; font-size:17px; padding:16px; background:var(--martz-ink); color:var(--martz-cream); border:4px solid var(--martz-ink); border-radius:999px; box-shadow:5px 5px 0 rgba(29,29,29,.35); cursor:pointer; transition:transform .16s cubic-bezier(.34,1.56,.64,1);" >Enviar mensaje</button>
+      </form>
+
+      <div class="contact-cta-row" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:16px; margin-top:40px;">
+        <a href="https://wa.me/5492914225184?text=Hola%2C%20quiero%20mandar%20mi%20contenido%20a%20%C3%B3rbita" target="_blank" rel="noopener" data-sfx="pop" class="btn-wa sx10" style="display:inline-flex; align-items:center; gap:11px; font-weight:700; font-size:17px; padding:13px 26px; background:#25D366; color:var(--martz-ink); border:4px solid var(--martz-ink); border-radius:999px; box-shadow:6px 6px 0 var(--martz-ink); white-space:nowrap; transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s ease;" >
+          <svg class="btn-wa-icon" width="26" height="26" viewBox="0 0 32 32" fill="#1D1D1D" aria-hidden="true"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.2 1.6 6L4 29l8.2-1.6c1.7.9 3.6 1.4 5.6 1.4h.2c6.6 0 12-5.4 12-12S22.6 3 16 3zm0 22c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.2.8.8-4.1-.3-.4A9.9 9.9 0 0 1 6 15c0-5.5 4.5-10 10-10s10 4.5 10 10-4.5 10-10 10zm5.5-7.3c-.3-.2-1.8-.9-2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2c-.2-.4 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6s0-.4 0-.6-.7-1.7-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.4-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.2-.6-.4z"></path></svg>
+          Escribinos por WhatsApp
+        </a>
+        <div class="contact-mascot" style="flex:none; width:80px; height:80px; animation:martz-float 4.5s ease-in-out infinite;">
+          <div class="mascot-eyes-wrap" style="position:relative; width:80px; height:80px;">
+            <img src="assets/mascot-pensativa-v3.png" width="80" height="80" alt="Mascota MARTZ pensativa" style="display:block; width:80px; height:80px; object-fit:contain;">
+            <span class="mascot-pupil" data-cx="0.3778" data-cy="0.4183" data-r="0.0685" style="position:absolute; left:calc(37.78% - 5.5px); top:calc(41.83% - 5.5px); width:11px; height:11px; border-radius:50%; background:#1D1D1D; pointer-events:none; transition:transform .04s linear;"></span>
+            <span class="mascot-pupil" data-cx="0.6630" data-cy="0.4163" data-r="0.0636" style="position:absolute; left:calc(66.30% - 5.1px); top:calc(41.63% - 5.1px); width:10.2px; height:10.2px; border-radius:50%; background:#1D1D1D; pointer-events:none; transition:transform .04s linear;"></span>
+          </div>
+        </div>
+      </div>
+
+      <p data-reveal="" data-reveal-delay="260" style="margin-top:28px; font-size:15px; color:var(--text-muted);">o escribinos a <a href="mailto:thisismartz@gmail.com" style="font-weight:700; color:var(--martz-red); text-decoration:underline;">thisismartz@gmail.com</a></p>
+
+      <div data-reveal="" data-reveal-type="pop" data-reveal-delay="320" style="margin-top:38px;">
+        <a href="https://instagram.com/martzvisuals" target="_blank" rel="noopener" data-sfx="pop" class="ig-footer" aria-label="Seguinos en Instagram: @martzvisuals" style="display:inline-flex; align-items:center; gap:11px; font-weight:700; font-size:16px; padding:12px 24px 12px 14px; color:var(--martz-ink); background:var(--martz-pink); border:4px solid var(--martz-ink); border-radius:999px; box-shadow:5px 5px 0 var(--martz-ink); transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s ease;">
+          <span style="display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:11px; background:var(--martz-cream); border:3px solid var(--martz-ink);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D1D1D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1.2" fill="#1D1D1D" stroke="none"></circle></svg>
+          </span>
+          @martzvisuals
+        </a>
+      </div>
+
+      <p style="margin-top:32px; font-size:13px; color:var(--text-muted); letter-spacing:.04em;">© MARTZ Studio — Tu contenido en órbita.</p>
+    </div>
+  </section>
+
+  <!-- WhatsApp flotante — siempre a mano -->
+  <a href="https://wa.me/5492914225184?text=Hola%2C%20quiero%20mandar%20mi%20contenido%20a%20%C3%B3rbita" target="_blank" rel="noopener" class="wa-float" data-sfx="pop" aria-label="Escribinos por WhatsApp">
+    <span class="wa-float-btn">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="#1D1D1D" aria-hidden="true"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.2 1.6 6L4 29l8.2-1.6c1.7.9 3.6 1.4 5.6 1.4h.2c6.6 0 12-5.4 12-12S22.6 3 16 3zm0 22c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.2.8.8-4.1-.3-.4A9.9 9.9 0 0 1 6 15c0-5.5 4.5-10 10-10s10 4.5 10 10-4.5 10-10 10zm5.5-7.3c-.3-.2-1.8-.9-2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2c-.2-.4 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6s0-.4 0-.6-.7-1.7-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.4-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.2-.6-.4z"></path></svg>
+    </span>
+  </a>
+
+  <!-- botón cohete — vuelve arriba, a la barra de atajos -->
+  <a href="#inicio" class="to-hero" data-sfx="pop" aria-label="Volver arriba">
+    <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="#FFF7E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M16 3c4 3.6 6 8 6 12.6L22 20h-12l0-4.4C10 11 12 6.6 16 3Z"></path>
+      <circle cx="16" cy="13" r="2.6"></circle>
+      <path d="M10 17.5 6.5 21l1.5 4.5 3-2M22 17.5 25.5 21 24 25.5l-3-2"></path>
+      <path d="M13.5 24.5 16 29l2.5-4.5"></path>
+    </svg>
+  </a>
+
+</div>
+
+
+<script>
+class DCLogic {}
+
+class Component extends DCLogic {
+  componentDidMount() {
+    this._tries = 0;
+    this._boot();
+    this._setupGoogly();
+    this._setupClickSfx();
+    this._setupBackToHero();
+  }
+  _setupBackToHero() {
+    const btn = document.querySelector('.to-hero');
+    if (!btn) return;
+    // el scroll puede vivir en el documento o en un contenedor del preview
+    const scroller = document.scrollingElement || document.documentElement;
+    const offset = () => window.pageYOffset || scroller.scrollTop || 0;
+    // el handler se ejecutaba en cada evento de scroll (cientos por segundo en
+    // celular). Ahora se agenda un solo chequeo por frame y solo toca el DOM
+    // cuando el estado realmente cambia.
+    let pedido = false, visible = false;
+    const aplicar = () => {
+      pedido = false;
+      const debe = offset() > 520;
+      if (debe !== visible) { visible = debe; btn.classList.toggle('show', debe); }
+    };
+    const sync = () => { if (!pedido) { pedido = true; requestAnimationFrame(aplicar); } };
+    window.addEventListener('scroll', sync, { passive: true });
+    document.addEventListener('scroll', sync, { passive: true, capture: true });
+    window.addEventListener('resize', sync, { passive: true });
+    aplicar();
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const chico = window.matchMedia && window.matchMedia('(max-width: 820px)').matches;
+      const behavior = (reduce || chico) ? 'auto' : 'smooth';
+      const hero = document.getElementById('inicio');
+      if (hero && hero.scrollIntoView) hero.scrollIntoView({ behavior, block: 'start' });
+      else window.scrollTo({ top: 0, behavior });
+    });
+  }
+  _setupGoogly() {
+    const isFine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+    if (!isFine) return;
+    const onMove = (e) => {
+      document.querySelectorAll('.mascot-pupil').forEach((p) => {
+        const wrap = p.parentElement;
+        const rect = wrap.getBoundingClientRect();
+        if (!rect.width) return;
+        const cx = rect.left + rect.width * parseFloat(p.dataset.cx);
+        const cy = rect.top + rect.height * parseFloat(p.dataset.cy);
+        const rPx = rect.width * parseFloat(p.dataset.r);
+        let dx = e.clientX - cx, dy = e.clientY - cy;
+        const dist = Math.hypot(dx, dy) || 1;
+        const max = rPx * 0.55;
+        const clamped = Math.min(dist, max);
+        dx = (dx / dist) * clamped; dy = (dy / dist) * clamped;
+        p.style.transform = `translate(${dx}px, ${dy}px)`;
+      });
+    };
+    window.addEventListener('mousemove', onMove, { passive: true });
+  }
+  _setupClickSfx() {
+    const playPop = () => {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!window.__martzAudioCtx) window.__martzAudioCtx = new AC();
+      const ctx = window.__martzAudioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+      const t0 = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, t0);
+      osc.frequency.exponentialRampToValueAtTime(240, t0 + 0.09);
+      gain.gain.setValueAtTime(0.001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + 0.13);
+    };
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-sfx="pop"]')) playPop();
+    });
+  }
+  _boot() {
+    const nodes = Array.from(document.querySelectorAll('[data-reveal]'));
+    // template DOM may attach a frame or two after the logic mounts — retry until it's there
+    if (!nodes.length && this._tries++ < 40) {
+      requestAnimationFrame(() => this._boot());
+      return;
+    }
+    nodes.forEach((n) => {
+      const t = n.getAttribute('data-reveal-type');
+      if (t) n.setAttribute('data-reveal', t);
+      const d = n.getAttribute('data-reveal-delay');
+      if (d) n.style.transitionDelay = d + 'ms';
+    });
+    const vh = () => window.innerHeight || document.documentElement.clientHeight || 800;
+    // reveal anything already in view on load (above-the-fold, or after an anchor jump)
+    const revealVisible = () => nodes.forEach((n) => {
+      if (n.classList.contains('in')) return;
+      const r = n.getBoundingClientRect();
+      if (r.top < vh() * 0.92 && r.bottom > 0) n.classList.add('in');
+    });
+    revealVisible();
+    requestAnimationFrame(revealVisible);
+    // IntersectionObserver reveals the rest as they scroll into view (fires on
+    // scroll, anchor jumps, and programmatic scroll alike — no scroll event needed)
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+      nodes.forEach((n) => { if (!n.classList.contains('in')) io.observe(n); });
+    } else {
+      nodes.forEach((n) => n.classList.add('in'));
+    }
+  }
+  renderVals() {
+    return {
+      onSubmit: (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const btn = form.querySelector('button[type="submit"]');
+        const errorEl = form.querySelector('.form-error');
+        const name = form.querySelector('input[name="name"]')?.value || '';
+        const email = form.querySelector('input[name="email"]')?.value || '';
+        const message = form.querySelector('textarea[name="message"]')?.value || '';
+        errorEl.style.display = 'none';
+        const originalLabel = 'Enviar mensaje';
+        btn.disabled = true;
+        btn.textContent = 'Enviando...';
+        btn.style.opacity = '0.7';
+        fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: 'f82ecfc4-f54d-401a-9466-abac4b09830c',
+            name, email, message,
+            subject: 'Consulta desde la landing — MARTZ Studio',
+          }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.success) {
+              btn.disabled = false;
+              btn.style.opacity = '1';
+              btn.textContent = '¡Enviado! Te respondemos pronto';
+              btn.style.background = 'var(--martz-teal)';
+              btn.style.color = 'var(--martz-ink)';
+              form.reset();
+            } else {
+              throw new Error(data.message || 'Error al enviar');
+            }
+          })
+          .catch(() => {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            btn.textContent = originalLabel;
+            errorEl.textContent = 'No se pudo enviar. Revisá tu conexión y volvé a intentar — tus datos no se perdieron.';
+            errorEl.style.display = 'block';
+          });
+      },
+    };
+  }
+}
+
+(function () {
+  var c = new Component();
+  function start() {
+    c.componentDidMount();
+    var vals = (typeof c.renderVals === 'function') ? c.renderVals() : {};
+    var form = document.getElementById('contact-form');
+    if (form && vals.onSubmit) form.addEventListener('submit', vals.onSubmit);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+</body>
+</html>
